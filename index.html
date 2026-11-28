@@ -140,8 +140,23 @@
   .bk{display:flex;gap:8px;justify-content:center;margin-bottom:12px}.bk button{background:transparent;border:1px solid #22305a;color:var(--gold);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;cursor:pointer}
   #pfsum.wealth{margin:14px 0 6px;padding:18px 12px;text-align:center;background:var(--card);border:1px solid #22305a;border-radius:16px;color:inherit}
   .wealth .wl{font-size:14px;color:var(--mute)}.wealth .wv{font-size:44px;font-weight:700;line-height:1.3;margin:4px 0}
+  .wealth .wr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:center}
+  .wealth .wr>div{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+  .wealth .wr small{display:block;color:var(--mute);font-size:12px}.wealth .wr b{display:block;font-size:17px;margin:3px 0}.wealth .wr b.down{color:var(--down)}
+  .wealth .wn{margin-top:8px;font-size:12.5px;color:var(--gold)}
   .wealth .wd{font-size:17px;direction:ltr}.wealth .wd.up{color:var(--up)}.wealth .wd.down{color:var(--down)}.wealth .wc{margin-top:6px;font-size:12.5px;color:var(--mute)}
   .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:#16224a;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+  .tools[hidden],.chips[hidden],main[hidden],#info[hidden]{display:none!important}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:22px;background:rgba(17,26,51,.92);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 12px 30px -10px rgba(0,0,0,.8);max-width:520px;margin:0 auto}
+  #tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:8px 2px;border-radius:16px;cursor:pointer}
+  #tabs button[aria-pressed=true]{background:var(--gold-bg);color:var(--gold);font-weight:700}
+  #tools{max-width:720px;margin:0 auto;padding:16px 14px 20px;display:grid;gap:14px}#tools[hidden]{display:none}
+  #tools h2{font-size:22px;font-weight:800;padding:0 4px}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .tcard h3{font-size:16px;font-weight:800;margin-bottom:8px}.tcard p{font-size:13px;color:var(--mute);line-height:1.7;margin-bottom:10px}
+  .tcard .bk{flex-wrap:wrap;margin:0}
+  .toast{bottom:96px}
   footer{max-width:720px;margin:0 auto;padding:0 18px 28px;font-size:12.5px;color:var(--mute);line-height:1.8;text-align:center}
   @media (prefers-reduced-motion:reduce){.dot.live{animation:none}.price,.bar i,.open svg{transition:none}}
 </style>
@@ -167,8 +182,6 @@
     <button class="chip" data-f="all" aria-pressed="true">الكل</button>
     <button class="chip" data-f="sbuy" aria-pressed="false">شراء الآن</button>
     <button class="chip" data-f="ssell" aria-pressed="false">بيع الآن</button>
-    <button class="chip" data-f="fav" aria-pressed="false">المفضلة ★</button>
-    <button class="chip" data-f="pf" aria-pressed="false">محفظتي</button>
     <button class="chip" data-f="rise" aria-pressed="false">مرشحة للصعود</button>
     <button class="chip" data-f="vol" aria-pressed="false">اختراق سيولة</button>
     <button class="chip" data-f="up" aria-pressed="false">زخم صاعد</button>
@@ -177,16 +190,30 @@
 </header>
 <section id="info">
   <div id="mkt"></div><div id="pfsum"></div>
-  <div class="track" id="track"></div><div class="track" id="trackd"></div>
   <div class="note" id="note" hidden>الترشيح إحصائي من المؤشرات (ميل صاعد بثقة متوسطة أو قوية، وRSI تحت 80). مش ضمان إن السهم هيصعد.</div>
 </section>
 <main id="list"></main>
+<section id="tools" hidden>
+  <h2>أدوات</h2>
+  <div class="tcard"><h3>حاسبة حجم الصفقة</h3>
+    <p>اكتب رأس المال المخصص للتداول وأقصى نسبة تقبل تخسرها في الصفقة، وهيظهر في تقرير كل سهم عدد الأسهم المناسب.</p>
+    <div class="risk"><label>رأس المال (ج)<input id="cap" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>المخاطرة لكل صفقة (%)<input id="rk" type="number" inputmode="decimal" min="0" max="100" step="any"></label></div></div>
+  <div class="tcard"><h3>دقة التحليل</h3>
+    <div class="track" id="track"></div><div class="track" id="trackd"></div></div>
+  <div class="tcard"><h3>نسخ احتياطي</h3>
+    <p>بياناتك (المفضلة والمحفظة) محفوظة على الجهاز ده بس. انسخ نسخة واحفظها في ملاحظات.</p>
+    <div class="bk"><button id="bkx" type="button">نسخ احتياطي</button><button id="bki" type="button">استرجاع نسخة</button><button id="bke" type="button">تصدير بيانات التتبع</button></div></div>
+</section>
 <footer>
-  <div class="risk"><label>رأس المال (ج)<input id="cap" type="number" inputmode="decimal" min="0" step="any"></label>
-  <label>المخاطرة لكل صفقة (%)<input id="rk" type="number" inputmode="decimal" min="0" max="100" step="any"></label></div>
-  <div class="bk"><button id="bkx" type="button">نسخ احتياطي لمفضلتي ومحفظتي</button><button id="bki" type="button">استرجاع نسخة</button><button id="bke" type="button">تصدير بيانات التتبع</button></div>
   تحليل آلي للمعلومات فقط، وليس توصية بيع أو شراء. الأسعار قد تتأخر حسب مصدر البيانات.
 </footer>
+<nav id="tabs" aria-label="التنقل">
+  <button data-t="all" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span>الرادار</span></button>
+  <button data-t="fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/></svg><span>المفضلة</span></button>
+  <button data-t="pf" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18"/></svg><span>محفظتي</span></button>
+  <button data-t="tools" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>أدوات</span></button>
+</nav>
 
 <script>
 /* ---------------- الإعدادات ---------------- */
@@ -660,12 +687,16 @@ function render(force) {
     for (const t in state.live) { const c = state.live[t].chg; if (c > 0.005) up++; else if (c < -0.005) dn++; }
     const tot = up + dn; mkt.weak = state.mode === 'live' && tot >= 20 && up / tot < 0.35;
     const m = $('mkt'); if (m) { m.textContent = tot ? `السوق: ${up} صاعد • ${dn} هابط` + (mkt.weak ? ' (السوق ضعيف، خد حذرك مع إشارات الشراء)' : '') : ''; m.className = mkt.weak ? 'bad' : ''; } }
-  let pCost = 0, pVal = 0;
+  let pCost = 0, pVal = 0, pRisk = 0, pUnder = 0, pNoStop = 0, pMax = 0, pMaxT = '';
   for (const u of UNIVERSE) {
     const l = state.live[u[0]];
     if (!l || !(l.p > 0)) continue;
     const a = analyze(l, frac, mOpen);
-    { const e = pf[u[0]]; if (e) { checkAlert(u, a.p); if (e.q && e.c) { pCost += e.q * e.c; pVal += e.q * a.p; } } }
+    { const e = pf[u[0]]; if (e) { checkAlert(u, a.p); if (e.q && e.c) {
+      pCost += e.q * e.c; pVal += e.q * a.p;
+      if (e.q * a.p > pMax) { pMax = e.q * a.p; pMaxT = u[0]; }
+      if (e.s > 0) { if (a.p > e.s) pRisk += e.q * (a.p - e.s); else pUnder++; } else pNoStop++;
+    } } }
     state.res[u[0]] = a;
     const sr = state.series[u[0]] || (state.series[u[0]] = []);
     if (sr[sr.length - 1] !== a.p) { sr.push(a.p); if (sr.length > 90) sr.shift(); }
@@ -677,7 +708,10 @@ function render(force) {
     const fmt = n => Math.round(n).toLocaleString('en-US');
     let html = '';
     if (pCost > 0) {
-      if (filter === 'pf') html = `<div class="wl">قيمة محفظتي (ج.م)</div><div class="wv num">${fmt(pVal)}</div><div class="wd num ${up ? 'up' : 'down'}">${up ? '+' : '−'}${fmt(Math.abs(d))} <span>${up ? '▲' : '▼'} ${pc}%</span></div><div class="wc">التكلفة ${fmt(pCost)} ج.م</div>`;
+      if (filter === 'pf') html = `<div class="wl">قيمة محفظتي (ج.م)</div><div class="wv num">${fmt(pVal)}</div><div class="wd num ${up ? 'up' : 'down'}">${up ? '+' : '−'}${fmt(Math.abs(d))} <span>${up ? '▲' : '▼'} ${pc}%</span></div><div class="wc">التكلفة ${fmt(pCost)} ج.م</div>
+        <div class="wr"><div><small>لو كل وقوفك اتضربت</small><b class="num down">−${fmt(pRisk)} ج</b><small>${pVal > 0 ? (pRisk / pVal * 100).toFixed(1) : '0'}% من قيمة المحفظة</small></div>
+        <div><small>أكبر سهم في المحفظة</small><b class="num">${pMaxT || '—'}</b><small>${pVal > 0 ? (pMax / pVal * 100).toFixed(0) : 0}% من القيمة</small></div></div>
+        ${pUnder ? `<div class="wn">${pUnder} سهم تحت وقفك دلوقتي (مش محسوبين في الرقم ده).</div>` : ''}${pNoStop ? `<div class="wn">${pNoStop} سهم من غير وقف، فمخاطرتهم مش محسوبة.</div>` : ''}`;
       else html = `محفظتي: ${up ? 'ربح' : 'خسارة'} ${Math.abs(d).toFixed(2)} ج (${up ? '+' : '−'}${pc}%) على تكلفة ${pCost.toFixed(2)} ج`;
     }
     el.className = filter === 'pf' && pCost > 0 ? 'wealth' : '';
@@ -853,18 +887,33 @@ $('bki').addEventListener('click', () => {
   } catch (e) { toast('النص ده مش نسخة احتياطية صحيحة.'); }
 });
 $('sort').value = sortBy;
-document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
+syncNav();
 $('q').addEventListener('input', e => { query = e.target.value.trim(); render(true); });
 $('sort').addEventListener('change', e => { sortBy = e.target.value; saveUi(); render(true); });
+var tab = 'main';
+function syncNav() {
+  const t = tab === 'tools' ? 'tools' : (filter === 'fav' || filter === 'pf') ? filter : 'all';
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', tab !== 'tools' && x.dataset.f === filter));
+  const tools = tab === 'tools';
+  $('tools').hidden = !tools; $('list').hidden = tools; $('info').hidden = tools; document.querySelector('.chips').hidden = tools;
+  document.querySelector('.tools').hidden = tools;
+  if (tools) track();
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = b.dataset.t;
+  if (t === 'tools') tab = 'tools'; else { tab = 'main'; filter = t; saveUi(); $('note').hidden = true; if (t === 'pf' && sortBy === 'score') { /* يفضل ترتيب المستخدم */ } }
+  syncNav(); render(true); window.scrollTo(0, 0);
+});
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  filter = b.dataset.f; saveUi();
+  tab = 'main'; filter = b.dataset.f; saveUi();
   { const N = { rise: 'الترشيح إحصائي من المؤشرات (ميل صاعد بثقة متوسطة أو قوية، وRSI تحت 80). مش ضمان إن السهم هيصعد.',
       sbuy: 'إشارة الشراء قواعد فنية بسيطة، مش توصية. اتأكد من السعر الفعلي في ثاندر وحدّد وقفك قبل الدخول.',
       ssell: 'إشارة البيع قواعد فنية بسيطة (ضعف زخم أو تشبع شراء)، مش توصية. القرار ليك حسب مركزك وخطتك.' };
     $('note').hidden = !N[filter]; if (N[filter]) $('note').textContent = N[filter]; }
-  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
-  render(true);
+  syncNav(); render(true);
 });
 start();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
