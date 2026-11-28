@@ -427,7 +427,10 @@ async function fetchQuotes() {
 const $ = id => document.getElementById(id);
 const listEl = $('list');
 const cards = new Map();
-let filter = 'all', sortBy = 'score', query = '', lastSort = 0, order = [];
+const UI_KEY = 'egx_ui_v1';
+const ui = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { return {}; } })();
+function saveUi() { try { localStorage.setItem(UI_KEY, JSON.stringify({ f: filter, s: sortBy })); } catch (e) {} }
+let filter = ui.f || 'all', sortBy = ui.s || 'score', query = '', lastSort = 0, order = [];
 const f2 = n => Number.isFinite(n) ? n.toFixed(2) : '—';
 
 const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
@@ -849,11 +852,13 @@ $('bki').addEventListener('click', () => {
     toast('اترجعت النسخة. هتظهر في الكروت بعد تحديث الصفحة.');
   } catch (e) { toast('النص ده مش نسخة احتياطية صحيحة.'); }
 });
+$('sort').value = sortBy;
+document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
 $('q').addEventListener('input', e => { query = e.target.value.trim(); render(true); });
-$('sort').addEventListener('change', e => { sortBy = e.target.value; render(true); });
+$('sort').addEventListener('change', e => { sortBy = e.target.value; saveUi(); render(true); });
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  filter = b.dataset.f;
+  filter = b.dataset.f; saveUi();
   { const N = { rise: 'الترشيح إحصائي من المؤشرات (ميل صاعد بثقة متوسطة أو قوية، وRSI تحت 80). مش ضمان إن السهم هيصعد.',
       sbuy: 'إشارة الشراء قواعد فنية بسيطة، مش توصية. اتأكد من السعر الفعلي في ثاندر وحدّد وقفك قبل الدخول.',
       ssell: 'إشارة البيع قواعد فنية بسيطة (ضعف زخم أو تشبع شراء)، مش توصية. القرار ليك حسب مركزك وخطتك.' };
