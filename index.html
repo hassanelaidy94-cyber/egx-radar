@@ -127,7 +127,7 @@
   .fc small{color:var(--mute);font-size:12.5px;display:block}
   .ol{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .track{margin-top:8px;font-size:12.5px;color:var(--mute)}
-  .tb{width:100%;border-collapse:collapse;margin:8px 0}.tb th,.tb td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line,#22305a)}.mute2{opacity:.8;margin-top:6px}
+  .tb{width:100%;border-collapse:collapse;margin:8px 0}.tb{font-size:12.5px}.tb small{display:block;color:var(--mute);font-size:11px}.tb th,.tb td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line,#22305a)}.mute2{opacity:.8;margin-top:6px}
   #trackd summary{cursor:pointer;color:var(--gold)}
   .warnl,.pl{margin:8px 0 0;font-size:13px;line-height:1.7}.warnl{color:var(--gold)}.warnl:empty,.pl:empty{display:none}
   .pl.up{color:var(--up)}.pl.down{color:var(--down)}
@@ -799,9 +799,9 @@ function track() {
     ? `دقة التوقعات المسجلة: ${t.hit} من ${t.n} (${Math.round(t.hit / t.n * 100)}%)`
     : 'سجل الدقة: التوقعات بتتسجل بعد إغلاق كل جلسة، والنتيجة بتظهر بعد الجلسة اللي بعدها.';
   const B = { up: 'صعود', down: 'هبوط', side: 'عرضي' }, pc = (h, n) => n ? Math.round(h / n * 100) + '% (' + h + '/' + n + ')' : '—';
-  let h = '<table class="tb"><tr><th>التوقع</th><th>اتفاق المؤشرات</th><th>الدقة</th><th>متوسط الحركة</th><th>الفرق عن السوق</th></tr>';
+  let h = '<table class="tb"><tr><th>التوقع</th><th>الاتفاق</th><th>الدقة</th><th>الحركة</th><th>عن السوق</th></tr>';
   const keys = Object.keys(t.by || {}).sort();
-  for (const k of keys) { const [b, c] = k.split('|'), x = t.by[k]; h += `<tr><td>${B[b] || b}</td><td>${c}</td><td>${pc(x.h, x.n)}</td><td>${x.n && x.sum !== undefined ? (x.sum / x.n).toFixed(2) + '%' : '—'}</td><td>${x.en ? (x.ex / x.en >= 0 ? '+' : '') + (x.ex / x.en).toFixed(2) + '%' + (b === 'side' ? '' : ' • غلبت السوق ' + Math.round((x.bt || 0) / x.en * 100) + '%') : '—'}</td></tr>`; }
+  for (const k of keys) { const [b, c] = k.split('|'), x = t.by[k]; h += `<tr><td>${B[b] || b}</td><td>${c}</td><td>${pc(x.h, x.n)}</td><td>${x.n && x.sum !== undefined ? (x.sum / x.n).toFixed(2) + '%' : '—'}</td><td>${x.en ? (x.ex / x.en >= 0 ? '+' : '') + (x.ex / x.en).toFixed(2) + '%' + (b === 'side' ? '' : '<small>غلبت السوق ' + Math.round((x.bt || 0) / x.en * 100) + '%</small>') : '—'}</td></tr>`; }
   h += '</table>';
   const S = { buy: 'إشارة شراء', sell: 'إشارة بيع' };
   let g = '';
