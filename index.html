@@ -775,6 +775,7 @@ function track() {
           const k = o.b + '|' + (o.c || '?'), r = t.by[k] || (t.by[k] = { n: 0, h: 0, sum: 0 });
           r.n++; r.sum = (r.sum || 0) + mv; if (ok) r.h++;
           if (ex !== null) { r.en = (r.en || 0) + 1; r.ex = (r.ex || 0) + ex; if (o.b === 'up' ? ex > 0 : o.b === 'down' ? ex < 0 : false) r.bt = (r.bt || 0) + 1; }
+          if (o.lo > 0 && o.hi > 0) { const R = t.rg || (t.rg = { n: 0, i: 0 }); R.n++; if (a.p >= o.lo && a.p <= o.hi) R.i++; }
           const B = t.base; B.n++; if (Math.abs(mv) <= SIDE) B.side++; if (mv > 0.3) B.up++; if (mv < -0.3) B.down++;
           if (o.s === 'buy' || o.s === 'sell') {
             const g = t.sg[o.s] || (t.sg[o.s] = { n: 0, w: 0, sum: 0 });
@@ -788,7 +789,7 @@ function track() {
       for (const sym in state.res) {
         const a = state.res[sym];
         if (!t.open[sym] && c.mins >= 870) {                  // بعد الإغلاق: سجّل توقع اليوم التالي ومؤشراته
-          t.open[sym] = { d: c.day, p: a.p, b: a.outlook.bias, c: a.outlook.conf, s: a.signal.k, r: r2(a.rsi), v: r2(a.volRatio), sc: a.score, w: a.wtrend, ch: r2(a.chg) };
+          t.open[sym] = { d: c.day, p: a.p, b: a.outlook.bias, c: a.outlook.conf, s: a.signal.k, lo: r2(a.outlook.lo), hi: r2(a.outlook.hi), r: r2(a.rsi), v: r2(a.volRatio), sc: a.score, w: a.wtrend, ch: r2(a.chg) };
           trkDirty = true;
         }
       }
@@ -807,6 +808,7 @@ function track() {
   let g = '';
   const bs = t.base;
   if (bs && bs.n > 0) g += `<div><b>خط الأساس</b> (بدون أي تحليل): لو قلنا «عرضي» لكل الأسهم كانت الدقة ${Math.round(bs.side / bs.n * 100)}%، و«صعود» ${Math.round(bs.up / bs.n * 100)}%، و«هبوط» ${Math.round(bs.down / bs.n * 100)}%. أي توقع لازم يعدّي نسبته عشان نقول إن التحليل بيضيف حاجة.</div>`;
+  if (t.rg && t.rg.n) g += `<div>نطاق الجلسة المتوقع (اللي بيظهر في الكارت): السعر كان جواه ${pc(t.rg.i, t.rg.n)}</div>`;
   if (t.mk && t.mk.n) g += `<div>متوسط حركة السوق (الوسيط) في الجلسة: ${(t.mk.sum / t.mk.n).toFixed(2)}% (على ${t.mk.n} جلسة)</div>`;
   for (const k of ['buy', 'sell']) { const x = (t.sg || {})[k]; if (x && x.n) g += `<div>${S[k]}: نجحت ${pc(x.w, x.n)} • متوسط الحركة ${(x.sum / x.n).toFixed(2)}%${x.en ? ' • الفرق عن السوق ' + (x.ex / x.en >= 0 ? '+' : '') + (x.ex / x.en).toFixed(2) + '%' : ''}</div>`; }
   const body = keys.length ? h + g : (Object.keys(t.open || {}).length ? '<div>التوقعات اتسجلت وبتستنى الجلسة الجاية. أول نتايج هتظهر بعد 11 صباح الأحد والتطبيق مفتوح.</div>' : '<div>لسه مفيش توقعات مسجلة. التسجيل بيبدأ بعد إغلاق السوق (2:30 ظهرًا) والتطبيق مفتوح.</div>');
