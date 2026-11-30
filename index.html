@@ -782,14 +782,14 @@ function track() {
             g.n++; g.sum += mv; if (o.s === 'buy' ? mv > 0 : mv < 0) g.w++;
             if (ex !== null) { g.en = (g.en || 0) + 1; g.ex = (g.ex || 0) + ex; }
           }
-          t.log.push({ s: sym, d: o.d, b: o.b, c: o.c, k: o.s, p: o.p, r: o.r, v: o.v, sc: o.sc, w: o.w, ch: o.ch, mv: r2(mv), ex: ex === null ? null : r2(ex) });
+          t.log.push({ s: sym, d: o.d, b: o.b, c: o.c, k: o.s, p: o.p, r: o.r, v: o.v, sc: o.sc, w: o.w, ch: o.ch, lq: o.lq, ap: o.ap, mv: r2(mv), ex: ex === null ? null : r2(ex) });
           if (t.log.length > LOG_MAX) t.log.splice(0, t.log.length - LOG_MAX);
           delete t.open[sym]; trkDirty = true;
       }
       for (const sym in state.res) {
         const a = state.res[sym];
         if (!t.open[sym] && c.mins >= 870) {                  // بعد الإغلاق: سجّل توقع اليوم التالي ومؤشراته
-          t.open[sym] = { d: c.day, p: a.p, b: a.outlook.bias, c: a.outlook.conf, s: a.signal.k, lo: r2(a.outlook.lo), hi: r2(a.outlook.hi), r: r2(a.rsi), v: r2(a.volRatio), sc: a.score, w: a.wtrend, ch: r2(a.chg) };
+          t.open[sym] = { d: c.day, p: a.p, b: a.outlook.bias, c: a.outlook.conf, s: a.signal.k, lo: r2(a.outlook.lo), hi: r2(a.outlook.hi), lq: Math.round(a.liq || 0), ap: r2(a.atr / a.p * 100), r: r2(a.rsi), v: r2(a.volRatio), sc: a.score, w: a.wtrend, ch: r2(a.chg) };
           trkDirty = true;
         }
       }
