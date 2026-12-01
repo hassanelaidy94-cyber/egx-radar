@@ -183,6 +183,8 @@
     <button class="chip" data-f="sbuy" aria-pressed="false">شراء الآن</button>
     <button class="chip" data-f="ssell" aria-pressed="false">بيع الآن</button>
     <button class="chip" data-f="rise" aria-pressed="false">مرشحة للصعود</button>
+    <button class="chip" data-f="gain" aria-pressed="false">أكبر الرابحين</button>
+    <button class="chip" data-f="lose" aria-pressed="false">أكبر الخاسرين</button>
     <button class="chip" data-f="vol" aria-pressed="false">اختراق سيولة</button>
     <button class="chip" data-f="up" aria-pressed="false">زخم صاعد</button>
     <button class="chip" data-f="sell" aria-pressed="false">ضغط بيع</button>
@@ -674,6 +676,8 @@ function passes(u, a) {
   if (filter === 'fav') return favs.has(u[0]);
   if (filter === 'pf') return !!pf[u[0]];
   if (filter === 'sbuy') return a.signal.k === 'buy' && !lowLiq(a);
+  if (filter === 'gain') return a.chg > 0;
+  if (filter === 'lose') return a.chg < 0;
   if (filter === 'ssell') return a.signal.k === 'sell';
   if (filter === 'rise') return !lowLiq(a) && a.outlook.bias === 'up' && a.outlook.conf !== 'ضعيفة' && !(a.rsi > 80);
   return a.badge.k === filter || (filter === 'up' && a.badge.k === 'up');
@@ -720,8 +724,9 @@ function render(force) {
   if (force || now - lastSort > CONFIG.RESORT_MS) {
     lastSort = now;
     const vis = rows.filter(([u, a]) => passes(u, a));
-    vis.sort((x, y) => (filter === 'all' && favs.has(x[0][0]) !== favs.has(y[0][0])) ? (favs.has(y[0][0]) ? 1 : 0) - (favs.has(x[0][0]) ? 1 : 0) : sortBy === 'pl' || sortBy === 'plw' ? (plPct(x[0][0], x[1]) - plPct(y[0][0], y[1])) * (sortBy === 'pl' ? 1 : -1) :
+    vis.sort((x, y) => filter === 'gain' ? y[1].chg - x[1].chg : filter === 'lose' ? x[1].chg - y[1].chg : (filter === 'all' && favs.has(x[0][0]) !== favs.has(y[0][0])) ? (favs.has(y[0][0]) ? 1 : 0) - (favs.has(x[0][0]) ? 1 : 0) : sortBy === 'pl' || sortBy === 'plw' ? (plPct(x[0][0], x[1]) - plPct(y[0][0], y[1])) * (sortBy === 'pl' ? 1 : -1) :
       sortBy === 'chg' ? y[1].chg - x[1].chg : sortBy === 'vol' ? (y[1].volRatio || 0) - (x[1].volRatio || 0) : y[1].score - x[1].score);
+    if (filter === 'gain' || filter === 'lose') vis.length = Math.min(vis.length, 25);
     order = vis.map(([u]) => u[0]);
     const keep = new Set(order);
     listEl.querySelectorAll('.empty').forEach(n => n.remove());
@@ -913,6 +918,8 @@ $('chips').addEventListener('click', e => {
   tab = 'main'; filter = b.dataset.f; saveUi();
   { const N = { rise: 'الترشيح إحصائي من المؤشرات (ميل صاعد بثقة متوسطة أو قوية، وRSI تحت 80). مش ضمان إن السهم هيصعد.',
       sbuy: 'إشارة الشراء قواعد فنية بسيطة، مش توصية. اتأكد من السعر الفعلي في ثاندر وحدّد وقفك قبل الدخول.',
+      gain: 'أعلى 25 سهم ارتفاعًا النهارده. الأسهم قليلة التداول بتتصدر القايمة كتير بحركة صغيرة في السيولة، فشوف حجم التداول قبل ما تحكم.',
+      lose: 'أكبر 25 سهم هبوطًا النهارده. الهبوط الحاد ممكن يكون ارتداد مؤقت أو بداية ضعف، والتطبيق ما بيحدد أنهي.',
       ssell: 'إشارة البيع قواعد فنية بسيطة (ضعف زخم أو تشبع شراء)، مش توصية. القرار ليك حسب مركزك وخطتك.' };
     $('note').hidden = !N[filter]; if (N[filter]) $('note').textContent = N[filter]; }
   syncNav(); render(true);
